@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Disco Treat Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;font-family:Nunito,system-ui,sans-serif;color:#3a1f14;text-align:center;
+  background:linear-gradient(#5b3a78,#e2603f 50%,#f7b44c 75%,#b5652f 75%,#8a451f);overflow-x:hidden}
+.scene{position:fixed;left:0;bottom:0;width:100%;height:45vh;pointer-events:none}
+main{position:relative;max-width:420px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+h1{font-family:Rye,Georgia,serif;font-weight:400;font-size:clamp(2rem,10vw,2.8rem);color:#fff4dc;text-shadow:3px 3px 0 #6b1f1f}
+.card{background:#fff4dc;border:4px solid #6b1f1f;border-radius:24px;padding:16px;margin-top:16px}
+.dog{width:170px;max-width:60%}
+.count{font-family:Rye,Georgia,serif;font-size:5rem;line-height:1.1;color:#bf0a30}
+button{font:800 1rem Nunito,system-ui,sans-serif;cursor:pointer;border-radius:999px;border:0;padding:10px 18px}
+button:focus-visible{outline:3px solid #002868;outline-offset:3px}
+#give{width:100%;margin-top:12px;padding:18px;font-size:1.4rem;background:#002868;color:#fff}
+#give:active{transform:scale(.97)}
+.small{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.small button{background:transparent;color:#6b1f1f;border:2px solid #6b1f1f}
+</style>
+</head>
+<body>
+<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g stroke="#2f5d3a" stroke-linecap="round" fill="none">
+    <path d="M40 280V150" stroke-width="24"/><path d="M40 230H16V190M40 205H66V170" stroke-width="14"/>
+    <path d="M365 290V190" stroke-width="20"/><path d="M365 250H388V215" stroke-width="12"/>
+  </g>
+  <!-- Texas flag -->
+  <g transform="translate(160 240)">
+    <rect width="90" height="30" fill="#fff"/><rect y="30" width="90" height="30" fill="#bf0a30"/>
+    <rect width="30" height="60" fill="#002868"/>
+    <path fill="#fff" d="M15 19l2.6 8h8.4l-6.8 5 2.6 8-6.8-5-6.8 5 2.6-8-6.8-5h8.4z"/>
+  </g>
+</svg>
+<main>
+  <h1>Disco Treat Tracker</h1>
+  <div class="card">
+    <svg class="dog" viewBox="0 0 200 180" role="img" aria-label="Disco the Dalmatian">
+      <path d="M55 45C15 35 5 90 25 125c22 5 35-30 40-55zM145 45c40-10 50 45 30 80-22 5-35-30-40-55z" fill="#222"/>
+      <ellipse cx="100" cy="90" rx="58" ry="68" fill="#fff" stroke="#222" stroke-width="3"/>
+      <g fill="#222">
+        <ellipse cx="76" cy="73" rx="17" ry="20"/><circle cx="115" cy="38" r="7"/><circle cx="92" cy="47" r="4"/>
+        <circle cx="140" cy="100" r="6"/><circle cx="62" cy="115" r="4"/><circle cx="130" cy="58" r="3"/>
+        <ellipse cx="100" cy="112" rx="15" ry="11"/>
+      </g>
+      <circle cx="78" cy="75" r="7" fill="#8a5a2b" stroke="#fff" stroke-width="3"/><circle cx="123" cy="75" r="7" fill="#222"/>
+      <path d="M100 122v12m-18-4q9 12 18 4 9 8 18-4" fill="none" stroke="#222" stroke-width="3"/>
+      <path d="M91 138q9 24 18 0z" fill="#e8737f"/>
+      <path d="M60 148q40 22 80 0l-40 32z" fill="#bf0a30"/>
+    </svg>
+    <p>Treats given to Disco, our Dalmatian</p>
+    <p class="count" id="count" aria-live="polite">0</p>
+    <button id="give">🦴 Give a treat</button>
+    <div class="small">
+      <button id="undo">Undo</button>
+      <button id="reset">Reset</button>
+    </div>
+  </div>
+</main>
+<script>
+const KEY = 'discoTreats';
+let n = 0, armed;
+try { n = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) {}
+const $ = id => document.getElementById(id);
+function show() {
+  $('count').textContent = n;
+  try { localStorage.setItem(KEY, n); } catch (e) {}
+}
+function disarm() { clearTimeout(armed); armed = null; $('reset').textContent = 'Reset'; }
+$('give').onclick = () => { disarm(); n++; show(); };
+$('undo').onclick = () => { disarm(); n = Math.max(0, n - 1); show(); };
+$('reset').onclick = () => {
+  if (!armed) { $('reset').textContent = 'Tap again to reset'; armed = setTimeout(disarm, 3000); return; }
+  disarm(); n = 0; show();
+};
+show();
+</script>
+</body>
+</html>
